@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convite • Baile de Formatura</title>
+<style>
+html,body{margin:0;min-height:100%;background:#071b17;color:#fff;font:16px Arial,sans-serif}
+#status{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div id="status">Carregando seu convite de formatura…</div>
+<script>
+(async()=>{
+ try{
+  const parts=await Promise.all(Array.from({length:13},(_,i)=>{
+   const n=String(i+1).padStart(2,'0');
+   return fetch('./convite-data-'+n+'.txt').then(r=>{
+    if(!r.ok) throw new Error('Não foi possível carregar a parte '+n);
+    return r.text();
+   });
+  }));
+  const html=parts.join('');
+  if(!html.startsWith('<!doctype html>') || !html.includes('</html>')) throw new Error('O arquivo do convite está incompleto.');
+  document.open();
+  document.write(html);
+  document.close();
+ }catch(e){
+  document.getElementById('status').textContent='Não foi possível abrir o convite. Atualize a página em alguns instantes. ('+e.message+')';
+ }
+})();
+</script>
+</body>
+</html>
